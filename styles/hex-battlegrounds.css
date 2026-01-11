@@ -1,0 +1,750 @@
+/**
+ * Hex Battlegrounds Stylesheet
+ * Main CSS for UI components and dialogs
+ */
+
+/* -------------------------------------------- */
+/*  Module Variables                             */
+/* -------------------------------------------- */
+
+:root {
+  --hex-primary: #4a8c47;
+  --hex-secondary: #2b5329;
+  --hex-accent: #6B8E23;
+  --hex-border: #5a9c57;
+  --hex-text: #333333;
+  --hex-text-light: #666666;
+  --hex-warning: #ff9800;
+  --hex-error: #f44336;
+}
+
+/* -------------------------------------------- */
+/*  Sidebar Button (Always Visible)             */
+/* -------------------------------------------- */
+
+/* Match Foundry's native sidebar tab button styling */
+.hex-battlegrounds-sidebar-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--color-text-dark-secondary, #999);
+  transition: all 0.2s ease;
+  position: relative;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.hex-battlegrounds-sidebar-button:hover {
+  color: var(--color-text-light-highlight, #fff);
+  text-shadow: 0 0 8px var(--color-shadow-primary, rgba(255,0,0,0.5));
+}
+
+.hex-battlegrounds-sidebar-button.active {
+  color: var(--color-text-light-highlight, #fff);
+  box-shadow: 0 0 10px var(--color-shadow-primary, rgba(255,0,0,0.5));
+}
+
+.hex-battlegrounds-sidebar-button i {
+  pointer-events: none;
+  display: block;
+  line-height: 1;
+}
+
+/* -------------------------------------------- */
+/*  Generation Dialog                            */
+/* -------------------------------------------- */
+
+.hex-battlegrounds.generation-dialog {
+  min-width: 520px;
+}
+
+.hex-battlegrounds.generation-dialog .window-content {
+  padding: 0;
+  overflow-y: auto;
+  max-height: 80vh;
+}
+
+/* Form Styling */
+.hex-battlegrounds-generator {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: var(--hex-text);
+  font-size: 14px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group select {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="number"]:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--hex-primary);
+  box-shadow: 0 0 0 2px rgba(74, 140, 71, 0.2);
+}
+
+.form-group small.hint {
+  color: var(--hex-text-light);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.form-group small.estimate {
+  color: var(--hex-text-light);
+  font-size: 12px;
+  text-align: right;
+}
+
+.form-group small.warning {
+  color: var(--hex-warning);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Tile Mode Group */
+.tile-mode-group select:disabled {
+  background-color: #f5f5f5;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Map Size Controls */
+.map-size-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.size-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.size-input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hex-text-light);
+}
+
+.size-input-group input {
+  flex: 1;
+}
+
+.size-input-group .unit {
+  font-size: 11px;
+  color: var(--hex-text-light);
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+/* Terrain Controls */
+.terrain-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+}
+
+.terrain-slider-group {
+  display: grid;
+  grid-template-columns: 120px 1fr 60px;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.terrain-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 14px;
+}
+
+.terrain-label i {
+  font-size: 16px;
+}
+
+.terrain-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 4px;
+  background: #ddd;
+  outline: none;
+  transition: background 0.15s;
+}
+
+.terrain-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hex-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.terrain-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hex-primary);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.terrain-slider:hover::-webkit-slider-thumb {
+  background: var(--hex-secondary);
+}
+
+.terrain-slider:hover::-moz-range-thumb {
+  background: var(--hex-secondary);
+}
+
+.terrain-percent {
+  text-align: right;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--hex-text);
+}
+
+.terrain-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.normalize-btn {
+  padding: 0.4rem 0.75rem;
+  background-color: var(--hex-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background-color 0.2s;
+}
+
+.normalize-btn:hover {
+  background-color: var(--hex-secondary);
+}
+
+/* Elevation Controls */
+.elevation-controls {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+}
+
+.elevation-range-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.range-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.range-input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hex-text-light);
+}
+
+/* Seed Controls */
+.seed-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.seed-controls input {
+  flex: 1 1 auto;
+  min-width: 200px;
+  font-family: monospace;
+  font-size: 14px;
+  padding: 0.5rem 0.75rem;
+  transition: all 0.2s;
+}
+
+.seed-controls input.seed-updated {
+  background-color: rgba(74, 140, 71, 0.2);
+  border-color: var(--hex-primary);
+  box-shadow: 0 0 0 2px rgba(74, 140, 71, 0.3);
+}
+
+.randomize-btn {
+  padding: 0.5rem 1rem;
+  background-color: var(--hex-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+  width: 50px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.randomize-btn * {
+  pointer-events: none;
+}
+
+.randomize-btn i {
+  font-size: 18px;
+  display: block;
+}
+
+.randomize-btn:hover {
+  background-color: var(--hex-secondary);
+}
+
+.randomize-btn:active {
+  transform: scale(0.95);
+}
+
+.randomize-btn:active i {
+  animation: dice-roll 0.3s ease;
+}
+
+@keyframes dice-roll {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+
+/* Advanced Options */
+.advanced-section {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 0.75rem;
+}
+
+.advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--hex-primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s;
+  user-select: none;
+  padding: 0.5rem 0;
+}
+
+.advanced-toggle:hover {
+  color: var(--hex-secondary);
+}
+
+.advanced-toggle:active {
+  transform: scale(0.98);
+}
+
+.advanced-toggle i {
+  transition: transform 0.2s;
+}
+
+.advanced-options {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.advanced-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.advanced-option label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.advanced-option input {
+  padding: 0.4rem;
+}
+
+/* Button Group */
+.button-group {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.generate-btn,
+.cancel-btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+}
+
+.generate-btn {
+  background-color: var(--hex-primary);
+  color: white;
+}
+
+.generate-btn:hover:not(:disabled) {
+  background-color: var(--hex-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.generate-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background-color: #666;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: #444;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .hex-battlegrounds.generation-dialog {
+    min-width: auto;
+    width: 95vw;
+  }
+
+  .map-size-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .terrain-slider-group {
+    grid-template-columns: 100px 1fr 50px;
+    gap: 0.5rem;
+  }
+
+  .elevation-range-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------- */
+/*  Placeholder for future styles               */
+/* -------------------------------------------- */
+
+.hex-battlegrounds-form-group input,
+.hex-battlegrounds-form-group select {
+  padding: 0.5rem;
+  border: 1px solid var(--hex-bg-border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--hex-bg-text);
+}
+
+.hex-battlegrounds-form-group input:focus,
+.hex-battlegrounds-form-group select:focus {
+  outline: none;
+  border-color: var(--hex-bg-accent);
+  box-shadow: 0 0 5px var(--hex-bg-accent);
+}
+
+/* Two Column Layout */
+.hex-battlegrounds-two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Terrain Sliders */
+.hex-battlegrounds-terrain-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.hex-battlegrounds-terrain-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hex-battlegrounds-terrain-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hex-battlegrounds-terrain-name {
+  font-weight: 500;
+  color: var(--hex-bg-text);
+}
+
+.hex-battlegrounds-terrain-value {
+  font-size: 0.9em;
+  color: var(--hex-bg-text-muted);
+  font-family: monospace;
+}
+
+.hex-battlegrounds-terrain-slider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.hex-battlegrounds-terrain-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--hex-bg-accent);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hex-battlegrounds-terrain-slider::-webkit-slider-thumb:hover {
+  background: var(--hex-bg-border);
+}
+
+.hex-battlegrounds-terrain-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--hex-bg-accent);
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s;
+}
+
+.hex-battlegrounds-terrain-slider::-moz-range-thumb:hover {
+  background: var(--hex-bg-border);
+}
+
+/* Preview Area */
+.hex-battlegrounds-preview {
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  text-align: center;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hex-battlegrounds-preview-placeholder {
+  color: var(--hex-bg-text-muted);
+  font-style: italic;
+}
+
+/* Buttons */
+.hex-battlegrounds-button-group {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.hex-battlegrounds-button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--hex-bg-primary);
+  color: var(--hex-bg-text);
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hex-battlegrounds-button:hover {
+  background: var(--hex-bg-accent);
+}
+
+.hex-battlegrounds-button:active {
+  transform: translateY(1px);
+}
+
+.hex-battlegrounds-button.primary {
+  background: var(--hex-bg-accent);
+}
+
+.hex-battlegrounds-button.primary:hover {
+  background: var(--hex-bg-border);
+}
+
+.hex-battlegrounds-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Validation Messages */
+.hex-battlegrounds-validation {
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+}
+
+.hex-battlegrounds-validation.error {
+  background: rgba(255, 0, 0, 0.2);
+  border: 1px solid rgba(255, 0, 0, 0.5);
+  color: #ff8080;
+}
+
+.hex-battlegrounds-validation.warning {
+  background: rgba(255, 165, 0, 0.2);
+  border: 1px solid rgba(255, 165, 0, 0.5);
+  color: #ffb366;
+}
+
+.hex-battlegrounds-validation ul {
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0;
+}
+
+/* Scene Control Button */
+.control-tool[data-tool="hex-battlegrounds-generator"] {
+  color: var(--hex-bg-accent);
+}
+
+.control-tool[data-tool="hex-battlegrounds-generator"]:hover {
+  color: var(--hex-bg-border);
+}
+
+/* Collapsible Sections */
+.hex-battlegrounds-section {
+  margin-bottom: 1rem;
+}
+
+.hex-battlegrounds-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hex-battlegrounds-section-header:hover {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.hex-battlegrounds-section-title {
+  font-weight: bold;
+  color: var(--hex-bg-text);
+}
+
+.hex-battlegrounds-section-content {
+  padding: 1rem 0.5rem;
+}
+
+.hex-battlegrounds-section.collapsed .hex-battlegrounds-section-content {
+  display: none;
+}
+
+/* Help Text */
+.hex-battlegrounds-help {
+  font-size: 0.9em;
+  color: var(--hex-bg-text-muted);
+  font-style: italic;
+  margin-top: 0.25rem;
+}
+
+/* Loading Spinner */
+.hex-battlegrounds-loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--hex-bg-accent);
+  animation: hex-bg-spin 1s linear infinite;
+}
+
+@keyframes hex-bg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Progress Bar */
+.hex-battlegrounds-progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.hex-battlegrounds-progress-bar {
+  height: 100%;
+  background: var(--hex-bg-accent);
+  transition: width 0.3s;
+}

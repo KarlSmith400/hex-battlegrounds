@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"\nconst hexSize = 100;\nconst width = 40;\nconst height = 15;\n\nconst hexWidth = hexSize * 2;\nconst hexHeight = hexSize * Math.sqrt\\(3\\);\n\nconst sceneWidth = Math.ceil\\(\\(width * hexWidth * 0.75\\) + hexWidth * 0.5\\);\nconst sceneHeight = Math.ceil\\(\\(height * hexHeight\\) + hexHeight * 0.5\\);\n\nconst padding = hexSize;\n\nconsole.log\\(''Hex Size:'', hexSize\\);\nconsole.log\\(''Map:'', width, ''x'', height\\);\nconsole.log\\(''Hex Width:'', hexWidth\\);\nconsole.log\\(''Hex Height:'', hexHeight\\);\nconsole.log\\(''Scene Width \\(no padding\\):'', sceneWidth\\);\nconsole.log\\(''Scene Height \\(no padding\\):'', sceneHeight\\);\nconsole.log\\(''Scene Width \\(with padding\\):'', sceneWidth + padding * 2\\);\nconsole.log\\(''Scene Height \\(with padding\\):'', sceneHeight + padding * 2\\);\nconsole.log\\(''Grid size should be:'', hexWidth\\);\n\")"
+    ]
+  }
+}

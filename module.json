@@ -1,0 +1,59 @@
+{
+  "id": "hex-battlegrounds",
+  "title": "Hex Battlegrounds",
+  "description": "Procedural hex terrain generator for tactical wargames. Generate natural-looking hex-based battlefields with varied terrain, elevation, and seamless Levels module integration.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "Your Name",
+      "email": "your.email@example.com",
+      "url": "https://github.com/yourusername/hex-battlegrounds"
+    }
+  ],
+  "relationships": {
+    "systems": [],
+    "requires": [],
+    "recommends": [
+      {
+        "id": "levels",
+        "type": "module",
+        "reason": "Enables multi-elevation terrain support"
+      },
+      {
+        "id": "wall-height",
+        "type": "module",
+        "reason": "Enables elevation-aware walls for cliffs"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/hex-battlegrounds.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/yourusername/hex-battlegrounds",
+  "manifest": "https://github.com/yourusername/hex-battlegrounds/releases/latest/download/module.json",
+  "download": "https://github.com/yourusername/hex-battlegrounds/releases/latest/download/hex-battlegrounds.zip",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "bugs": "https://github.com/yourusername/hex-battlegrounds/issues",
+  "changelog": "CHANGELOG.md",
+  "media": [
+    {
+      "type": "icon",
+      "url": "assets/ui/icon.png"
+    }
+  ]
+}

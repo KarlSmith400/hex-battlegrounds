@@ -1,0 +1,179 @@
+<form class="hex-battlegrounds-generator">
+
+  {{!-- Scene Name --}}
+  <div class="form-group">
+    <label for="scene-name">Scene Name</label>
+    <input type="text" id="scene-name" name="name" value="{{config.name}}" placeholder="Battle Map">
+  </div>
+
+  {{!-- Tile Mode Selection (for future image support) --}}
+  <div class="form-group tile-mode-group">
+    <label for="tile-mode">Tile Mode</label>
+    <select id="tile-mode" name="tileMode" disabled title="Image-based tiles coming in Phase 4">
+      {{#each tileModes as |label value|}}
+        <option value="{{value}}" {{#if (eq ../config.tileMode value)}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+    <small class="hint">Image-based tiles coming in Phase 4</small>
+  </div>
+
+  {{!-- Map Size --}}
+  <div class="form-group">
+    <label>Map Size</label>
+    <div class="map-size-controls">
+      <div class="size-input-group">
+        <label for="map-width">Width</label>
+        <input type="number" id="map-width" class="map-size-input" data-field="width"
+               value="{{config.width}}" min="5" max="100">
+        <span class="unit">hexes</span>
+      </div>
+      <div class="size-input-group">
+        <label for="map-height">Height</label>
+        <input type="number" id="map-height" class="map-size-input" data-field="height"
+               value="{{config.height}}" min="5" max="100">
+        <span class="unit">hexes</span>
+      </div>
+      <div class="size-input-group">
+        <label for="hex-size">Hex Size</label>
+        <input type="number" id="hex-size" class="map-size-input" data-field="hexSize"
+               value="{{config.hexSize}}" min="25" max="300" step="5">
+        <span class="unit">px</span>
+      </div>
+    </div>
+    <small id="generation-estimate" class="estimate">~300 tiles, ~1.5s</small>
+  </div>
+
+  {{!-- Terrain Distribution --}}
+  <div class="form-group">
+    <label>Terrain Distribution</label>
+    <div class="terrain-controls">
+
+      <div class="terrain-slider-group">
+        <div class="terrain-label">
+          <i class="fas fa-seedling" style="color: #6B8E23;"></i>
+          <span>Grass</span>
+        </div>
+        <input type="range" class="terrain-slider" data-terrain="grass"
+               min="0" max="100" value="{{terrainPercents.grass}}">
+        <span class="terrain-percent">{{terrainPercents.grass}}%</span>
+      </div>
+
+      <div class="terrain-slider-group">
+        <div class="terrain-label">
+          <i class="fas fa-tree" style="color: #228B22;"></i>
+          <span>Forest</span>
+        </div>
+        <input type="range" class="terrain-slider" data-terrain="forest"
+               min="0" max="100" value="{{terrainPercents.forest}}">
+        <span class="terrain-percent">{{terrainPercents.forest}}%</span>
+      </div>
+
+      <div class="terrain-slider-group">
+        <div class="terrain-label">
+          <i class="fas fa-mountain" style="color: #8B7355;"></i>
+          <span>Hills</span>
+        </div>
+        <input type="range" class="terrain-slider" data-terrain="hills"
+               min="0" max="100" value="{{terrainPercents.hills}}">
+        <span class="terrain-percent">{{terrainPercents.hills}}%</span>
+      </div>
+
+      <div class="terrain-slider-group">
+        <div class="terrain-label">
+          <i class="fas fa-water" style="color: #4682B4;"></i>
+          <span>Water</span>
+        </div>
+        <input type="range" class="terrain-slider" data-terrain="water"
+               min="0" max="100" value="{{terrainPercents.water}}">
+        <span class="terrain-percent">{{terrainPercents.water}}%</span>
+      </div>
+
+    </div>
+    <div class="terrain-actions">
+      <small id="terrain-warning" class="warning" style="display: none;"></small>
+      <button type="button" id="normalize-terrain" class="normalize-btn">
+        <i class="fas fa-balance-scale"></i> Normalize to 100%
+      </button>
+    </div>
+  </div>
+
+  {{!-- Elevation --}}
+  <div class="form-group">
+    <label>
+      <input type="checkbox" id="elevation-enabled" {{#if config.elevation.enabled}}checked{{/if}}>
+      Enable Elevation
+    </label>
+
+    <div class="elevation-controls" style="{{#unless config.elevation.enabled}}display: none;{{/unless}}">
+      <div class="elevation-range-group">
+        <div class="range-input-group">
+          <label for="elevation-min">Min</label>
+          <input type="number" id="elevation-min" class="elevation-input" data-field="min"
+                 value="{{config.elevation.min}}" step="5">
+        </div>
+        <div class="range-input-group">
+          <label for="elevation-max">Max</label>
+          <input type="number" id="elevation-max" class="elevation-input" data-field="max"
+                 value="{{config.elevation.max}}" step="5">
+        </div>
+        <div class="range-input-group">
+          <label for="elevation-quantize">Step</label>
+          <input type="number" id="elevation-quantize" class="elevation-input" data-field="quantize"
+                 value="{{config.elevation.quantize}}" min="1" max="10">
+        </div>
+      </div>
+      <small class="hint">Elevation affects terrain brightness and displays numbers on tiles</small>
+    </div>
+  </div>
+
+  {{!-- Seed --}}
+  <div class="form-group">
+    <label for="seed-input">Random Seed (Optional)</label>
+    <div class="seed-controls">
+      <input type="text" id="seed-input" value="{{config.seed}}" placeholder="Leave blank for random">
+      <button type="button" id="randomize-seed" class="randomize-btn" title="Generate random seed">
+        <i class="fas fa-dice"></i>
+      </button>
+    </div>
+    <small class="hint">Use the same seed to generate identical maps</small>
+  </div>
+
+  {{!-- Advanced Options (Collapsible) --}}
+  <div class="form-group advanced-section">
+    <div id="advanced-toggle" class="advanced-toggle">
+      <i class="fas fa-chevron-down"></i> Advanced Options
+    </div>
+    <div class="advanced-options" style="display: none;">
+
+      <div class="advanced-option">
+        <label for="hex-distance">Hex Distance</label>
+        <input type="number" id="hex-distance" value="{{config.hexDistance}}" min="1" max="100">
+        <small class="hint">Real-world distance per hex (meters)</small>
+      </div>
+
+      <div class="advanced-option">
+        <label for="noise-scale">Noise Scale</label>
+        <input type="number" id="noise-scale" value="{{config.noise.scale}}" min="0.05" max="0.5" step="0.01">
+        <small class="hint">Larger values create bigger terrain features</small>
+      </div>
+
+      <div class="advanced-option">
+        <label for="noise-octaves">Noise Octaves</label>
+        <input type="number" id="noise-octaves" value="{{config.noise.octaves}}" min="1" max="8">
+        <small class="hint">More octaves add detail (but slower)</small>
+      </div>
+
+    </div>
+  </div>
+
+  {{!-- Actions --}}
+  <div class="form-group button-group">
+    <button type="button" id="generate-btn" class="generate-btn">
+      <i class="fas fa-magic"></i> Generate
+    </button>
+    <button type="button" id="cancel-btn" class="cancel-btn">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+  </div>
+
+</form>

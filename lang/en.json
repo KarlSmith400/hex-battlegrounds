@@ -1,0 +1,126 @@
+{
+  "HEX_BATTLEGROUNDS": {
+    "ModuleName": "Hex Battlegrounds",
+    "ModuleDescription": "Procedural hex terrain generator for tactical wargames",
+
+    "Settings": {
+      "DefaultMapWidth": "Default Map Width",
+      "DefaultMapWidthHint": "Default width in hexes for new terrain generation",
+      "DefaultMapHeight": "Default Map Height",
+      "DefaultMapHeightHint": "Default height in hexes for new terrain generation",
+      "DefaultHexSize": "Default Hex Size",
+      "DefaultHexSizeHint": "Default hex size in pixels",
+      "DefaultHexDistance": "Default Hex Distance",
+      "DefaultHexDistanceHint": "Real-world distance per hex in meters",
+      "DefaultTerrainGrass": "Default Grass Percentage",
+      "DefaultTerrainGrassHint": "Percentage of grass terrain (0-1)",
+      "DefaultTerrainForest": "Default Forest Percentage",
+      "DefaultTerrainForestHint": "Percentage of forest terrain (0-1)",
+      "DefaultTerrainHills": "Default Hills Percentage",
+      "DefaultTerrainHillsHint": "Percentage of hills terrain (0-1)",
+      "DefaultTerrainWater": "Default Water Percentage",
+      "DefaultTerrainWaterHint": "Percentage of water terrain (0-1)",
+      "UseLevelsModule": "Use Levels Module",
+      "UseLevelsModuleHint": "Enable Levels module integration for multi-elevation support",
+      "EnableElevation": "Enable Elevation",
+      "EnableElevationHint": "Generate elevation data for terrain",
+      "DebugMode": "Debug Mode",
+      "DebugModeHint": "Enable debug logging for troubleshooting"
+    },
+
+    "Dialog": {
+      "Title": "Generate Hex Terrain",
+      "Generate": "Generate Terrain",
+      "Cancel": "Cancel",
+      "Randomize": "Randomize Seed",
+      "Reset": "Reset to Defaults",
+
+      "BasicSettings": "Basic Settings",
+      "SceneName": "Scene Name",
+      "SceneNamePlaceholder": "Highland Battlefield",
+      "MapWidth": "Map Width (hexes)",
+      "MapHeight": "Map Height (hexes)",
+      "HexSize": "Hex Size (pixels)",
+      "HexDistance": "Hex Distance (meters)",
+      "HexType": "Hex Type",
+      "Seed": "Seed (optional)",
+      "SeedPlaceholder": "Leave blank for random",
+
+      "TerrainSettings": "Terrain Configuration",
+      "TerrainGrass": "Grass",
+      "TerrainForest": "Forest",
+      "TerrainHills": "Hills",
+      "TerrainWater": "Water",
+      "TerrainDenseForest": "Dense Forest",
+      "TerrainMountains": "Mountains",
+      "TerrainUrban": "Urban",
+
+      "ElevationSettings": "Elevation Settings",
+      "EnableElevation": "Enable Elevation",
+      "MinElevation": "Minimum Elevation",
+      "MaxElevation": "Maximum Elevation",
+      "ElevationSmoothing": "Smoothing Passes",
+      "ElevationQuantize": "Quantize (units)",
+
+      "AlgorithmSettings": "Generation Algorithm",
+      "Algorithm": "Algorithm",
+      "AlgorithmNoise": "Noise-Based",
+      "AlgorithmCellular": "Cellular Automata",
+      "AlgorithmTemplate": "Template-Based",
+      "AlgorithmHybrid": "Hybrid",
+
+      "Preview": "Preview",
+      "PreviewPlaceholder": "Map preview will appear here after generation",
+
+      "Validation": {
+        "Errors": "Please fix the following errors:",
+        "Warnings": "Warnings:"
+      }
+    },
+
+    "Terrain": {
+      "Grass": "Grass",
+      "GrassLight": "Light Grass",
+      "GrassDark": "Dark Grass",
+      "Forest": "Forest",
+      "ForestDense": "Dense Forest",
+      "Hills": "Hills",
+      "Mountains": "Mountains",
+      "Water": "Water",
+      "WaterDeep": "Deep Water",
+      "Tundra": "Tundra",
+      "Desert": "Desert",
+      "Urban": "Urban",
+      "Swamp": "Swamp",
+      "Cliff": "Cliff"
+    },
+
+    "Notifications": {
+      "ModuleLoaded": "Hex Battlegrounds loaded successfully",
+      "GenerationStarted": "Generating terrain...",
+      "GenerationComplete": "Terrain generation complete!",
+      "GenerationFailed": "Terrain generation failed: {error}",
+      "SceneCreated": "Scene '{name}' created successfully",
+      "ValidationFailed": "Please fix validation errors before generating",
+      "LevelsDetected": "Levels module detected - multi-elevation support enabled",
+      "WallHeightDetected": "Wall Height module detected - elevation-aware walls enabled"
+    },
+
+    "Errors": {
+      "InvalidConfig": "Invalid generation configuration",
+      "SceneCreationFailed": "Failed to create scene",
+      "TilePlacementFailed": "Failed to place tiles",
+      "ElevationGenerationFailed": "Failed to generate elevation data",
+      "UnknownError": "An unknown error occurred"
+    },
+
+    "HexTypes": {
+      "OddR": "Odd Row Offset",
+      "EvenR": "Even Row Offset",
+      "OddQ": "Odd Column Offset",
+      "EvenQ": "Even Column Offset",
+      "Flat": "Flat Top",
+      "Pointy": "Pointy Top"
+    }
+  }
+}
