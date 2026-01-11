@@ -9,9 +9,8 @@
   },
   "authors": [
     {
-      "name": "Your Name",
-      "email": "your.email@example.com",
-      "url": "https://github.com/yourusername/hex-battlegrounds"
+      "name": "Karl Smith",
+      "url": "https://github.com/KarlSmith400"
     }
   ],
   "relationships": {
@@ -43,12 +42,12 @@
       "path": "lang/en.json"
     }
   ],
-  "url": "https://github.com/yourusername/hex-battlegrounds",
-  "manifest": "https://github.com/yourusername/hex-battlegrounds/releases/latest/download/module.json",
-  "download": "https://github.com/yourusername/hex-battlegrounds/releases/latest/download/hex-battlegrounds.zip",
+  "url": "https://github.com/KarlSmith400/hex-battlegrounds",
+  "manifest": "https://github.com/KarlSmith400/hex-battlegrounds/releases/latest/download/module.json",
+  "download": "https://github.com/KarlSmith400/hex-battlegrounds/releases/latest/download/hex-battlegrounds.zip",
   "license": "LICENSE",
   "readme": "README.md",
-  "bugs": "https://github.com/yourusername/hex-battlegrounds/issues",
+  "bugs": "https://github.com/KarlSmith400/hex-battlegrounds/issues",
   "changelog": "CHANGELOG.md",
   "media": [
     {
