@@ -2,7 +2,7 @@
   "id": "hex-battlegrounds",
   "title": "Hex Battlegrounds",
   "description": "Procedural hex terrain generator for tactical wargames. Generate natural-looking hex-based battlefields with varied terrain, elevation, and seamless Levels module integration.",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
