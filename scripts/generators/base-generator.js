@@ -240,12 +240,13 @@ export class BaseGenerator {
    * @private
    */
   _getNeighborCoords(col, row) {
-    // Simplified neighbor calculation for odd-r offset
+    // odd-r offset (odd rows shift right). Matches WallGenerator._getHexNeighbors.
     const isOddRow = row % 2 === 1;
     const neighbors = [];
 
+    // [dCol, dRow] pairs: NW, NE, W, E, SW, SE
     const offsets = isOddRow
-      ? [[-1, -1], [0, -1], [-1, 0], [1, 0], [0, 1], [1, 1]]
+      ? [[0, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [1, 1]]
       : [[-1, -1], [0, -1], [-1, 0], [1, 0], [-1, 1], [0, 1]];
 
     for (const [dCol, dRow] of offsets) {

@@ -103,6 +103,17 @@ export const TERRAIN_TYPES = {
     category: 'basic'
   },
 
+  'canyon': {
+    id: 'canyon',
+    name: 'Canyon',
+    description: 'Dry depression / ravine',
+    color: '#8B6F47', // Dark tan
+    movementCost: 2,
+    losBlocking: false,
+    defaultElevation: -10,
+    category: 'basic'
+  },
+
   'water-deep': {
     id: 'water-deep',
     name: 'Deep Water',

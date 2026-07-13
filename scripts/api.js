@@ -8,6 +8,7 @@
 import { NoiseGenerator } from './generators/noise-generator.js';
 import { SceneBuilder } from './foundry/scene-builder.js';
 import { TilePlacer } from './foundry/tile-placer.js';
+import { WallGenerator } from './foundry/wall-generator.js';
 import { validateGenerationConfig } from './utils/validation.js';
 
 /* -------------------------------------------- */
@@ -78,6 +79,24 @@ export const HexBattlegroundsAPI = {
       // Place tiles
       const tilePlacer = new TilePlacer(results, scene);
       await tilePlacer.placeTiles();
+
+      // Generate cliff walls if enabled and elevation map exists
+      if (results.elevationMap && config.cliffWalls?.enabled !== false) {
+        try {
+          const wallGenerator = new WallGenerator(results.elevationMap, scene, config.cliffWalls || {});
+          const walls = await wallGenerator.generateCliffWalls();
+
+          if (walls.length > 0) {
+            // Save wall IDs for cleanup
+            await wallGenerator.saveWallIds();
+            console.log(`Hex Battlegrounds | Generated ${walls.length} cliff walls`);
+          }
+        } catch (error) {
+          console.error('Hex Battlegrounds | Wall generation failed:', error);
+          // Don't fail the entire generation if walls fail
+          ui.notifications.warn('Cliff wall generation failed. Scene created without walls.');
+        }
+      }
 
       ui.notifications.info(`Terrain generation complete! Scene '${scene.name}' created.`);
 
@@ -224,6 +243,7 @@ export const HexBattlegroundsAPI = {
       'dense-forest': 2,
       'mountains': 3,
       'deep-water': Infinity, // Impassable
+      'canyon': 2,
       'tundra': 1,
       'desert': 1,
       'swamp': 3,

@@ -45,14 +45,19 @@ export class NoiseGenerator extends BaseGenerator {
     // Generate terrain from noise
     this._generateTerrainFromNoise(noiseMaps.terrain);
 
-    // Generate elevation from noise
+    // Generate elevation from noise (without terrain adjustments yet)
     if (this.config.elevation.enabled) {
       this._generateElevationFromNoise(noiseMaps.elevation);
     }
 
-    // Apply smoothing
+    // Apply smoothing (may change terrain types, so adjust elevation AFTER this)
     if (this.config.visual.smoothTransitions) {
       this.smoothTerrain(1);
+    }
+
+    // Adjust elevation based on final terrain types (AFTER smoothing)
+    if (this.config.elevation.enabled) {
+      this._adjustElevationForTerrain();
     }
 
     // Calculate statistics
@@ -201,13 +206,24 @@ export class NoiseGenerator extends BaseGenerator {
       () => Array(width).fill(0)
     );
 
-    // Map noise to elevation range
+    // Map noise to elevation range.
+    // When min < 0 we center on 0 (noise=0.5 -> elev=0) with asymmetric scaling
+    // to min/max, so smoothing doesn't bias everything toward the range midpoint.
+    // When min >= 0 fall back to linear remap.
+    const centerOnZero = elevation.min < 0;
     for (let row = 0; row < height; row++) {
       for (let col = 0; col < width; col++) {
         const noiseValue = noiseMap[row][col];
 
-        // Remap to elevation range
-        let elev = remap(noiseValue, 0, 1, elevation.min, elevation.max);
+        let elev;
+        if (centerOnZero) {
+          const centered = (noiseValue - 0.5) * 2; // [-1, +1]
+          elev = centered >= 0
+            ? centered * elevation.max
+            : -centered * elevation.min; // min is negative, so this is negative
+        } else {
+          elev = remap(noiseValue, 0, 1, elevation.min, elevation.max);
+        }
 
         // Quantize if enabled
         if (elevation.quantize > 0) {
@@ -236,42 +252,101 @@ export class NoiseGenerator extends BaseGenerator {
       }
     }
 
-    // Adjust elevation based on terrain type
-    this._adjustElevationForTerrain();
   }
 
   /**
    * Adjust elevation values based on terrain type
-   * Water should be lower, hills higher, etc.
+   * Water should always be at or below ground level (0m or negative)
+   * Hills and mountains get positive adjustments
    * @private
    */
   _adjustElevationForTerrain() {
     const { width, height } = this.config;
 
-    const elevationAdjustments = {
-      'water': -5,
-      'water-deep': -10,
-      'hills': 5,
-      'mountains': 15,
-      'grass': 0,
-      'forest': 0,
-      'forest-dense': 0,
-      'urban': 0,
-      'desert': 0,
-      'tundra': 0,
-      'swamp': -3
-    };
+    let waterCount = 0;
+    let waterDeepCount = 0;
+    let canyonCount = 0;
+    const waterDepthCounts = { shallow: 0, moderate: 0, deep: 0 };
+    const canyonDepthCounts = { shallow: 0, moderate: 0, deep: 0 };
 
     for (let row = 0; row < height; row++) {
       for (let col = 0; col < width; col++) {
         const terrain = this.terrainMap[row][col];
-        const adjustment = elevationAdjustments[terrain] || 0;
+        const currentElev = this.elevationMap[row][col];
 
-        if (adjustment !== 0) {
-          this.elevationMap[row][col] += adjustment;
+        // Handle water: variable depth based on clustering
+        if (terrain === 'water') {
+          const depth = this._depthFromClustering(this._countMatchingNeighbors(col, row, t => t === 'water' || t === 'water-deep'));
+          this.elevationMap[row][col] = depth;
+          waterCount++;
+          this._bumpDepthCounts(waterDepthCounts, depth);
+        } else if (terrain === 'water-deep') {
+          this.elevationMap[row][col] = -15;
+          waterDeepCount++;
         }
+        // Canyons: dry equivalent of water, depth from clustering
+        else if (terrain === 'canyon') {
+          const depth = this._depthFromClustering(this._countMatchingNeighbors(col, row, t => t === 'canyon'));
+          this.elevationMap[row][col] = depth;
+          canyonCount++;
+          this._bumpDepthCounts(canyonDepthCounts, depth);
+        }
+        // Elevated terrain
+        else if (terrain === 'hills') {
+          this.elevationMap[row][col] = Math.max(5, currentElev + 5);
+        } else if (terrain === 'mountains') {
+          this.elevationMap[row][col] = Math.max(10, currentElev + 15);
+        }
+        // Swamp: slightly below ground level
+        else if (terrain === 'swamp') {
+          this.elevationMap[row][col] = -5;
+        }
+        // All other terrain types (grass, forest, etc.) keep their natural elevation
       }
     }
+
+    console.log(
+      `Hex Battlegrounds | Water: ${waterCount} tiles ` +
+      `(shallow ${waterDepthCounts.shallow}, moderate ${waterDepthCounts.moderate}, deep ${waterDepthCounts.deep}), ` +
+      `deep-water: ${waterDeepCount} tiles, ` +
+      `canyon: ${canyonCount} tiles ` +
+      `(shallow ${canyonDepthCounts.shallow}, moderate ${canyonDepthCounts.moderate}, deep ${canyonDepthCounts.deep})`
+    );
+  }
+
+  /**
+   * Map neighbor-count to a depth band. Isolated tiles are shallow, clustered are deepest.
+   * @param {number} matchingNeighbors - Count of same-type neighbors (0-6)
+   * @returns {number} Depth in meters (-5, -10, -15)
+   * @private
+   */
+  _depthFromClustering(matchingNeighbors) {
+    if (matchingNeighbors <= 2) return -5;
+    if (matchingNeighbors <= 4) return -10;
+    return -15;
+  }
+
+  _bumpDepthCounts(counts, depth) {
+    if (depth === -5) counts.shallow++;
+    else if (depth === -10) counts.moderate++;
+    else counts.deep++;
+  }
+
+  /**
+   * Count neighbors matching a predicate.
+   * @param {number} col
+   * @param {number} row
+   * @param {(terrain: string) => boolean} predicate
+   * @returns {number}
+   * @private
+   */
+  _countMatchingNeighbors(col, row, predicate) {
+    const neighbors = this._getNeighborCoords(col, row);
+    let count = 0;
+    for (const [nCol, nRow] of neighbors) {
+      if (predicate(this.getTerrainAt(nCol, nRow))) count++;
+    }
+    return count;
   }
 
   /**

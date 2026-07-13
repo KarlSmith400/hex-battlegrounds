@@ -465,6 +465,95 @@
   background-color: #444;
 }
 
+/* Phase 2: Module Integration Styles */
+.advanced-section-header {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ccc;
+}
+
+.advanced-section-header h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hex-primary);
+}
+
+.module-option {
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+.module-option label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.module-option label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.module-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: auto;
+}
+
+.module-status.detected {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.module-status.not-detected {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.module-controls {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.module-controls label {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.module-controls input,
+.module-controls select {
+  width: 100%;
+  padding: 0.4rem;
+}
+
+.wall-threshold-group,
+.wall-type-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hint.warning {
+  color: #856404;
+  background-color: #fff3cd;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .hex-battlegrounds.generation-dialog {

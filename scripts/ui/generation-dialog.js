@@ -25,7 +25,8 @@ export class GenerationDialog extends Application {
       terrain: {
         grass: 0.4,
         forest: 0.2,
-        hills: 0.2,
+        hills: 0.15,
+        canyon: 0.05,
         water: 0.2
       },
       elevation: {
@@ -41,7 +42,17 @@ export class GenerationDialog extends Application {
         persistence: 0.5,
         lacunarity: 2.0
       },
-      seed: ''
+      seed: '',
+      // Phase 2: Module Integration
+      levels: {
+        enabled: false,
+        layerHeight: 10
+      },
+      cliffWalls: {
+        enabled: true,
+        threshold: 10, // 10m (mech height) - impassable cliff, blocks movement & vision
+        wallType: 'terrain'
+      }
     };
   }
 
@@ -90,7 +101,35 @@ export class GenerationDialog extends Application {
     // Check if image mode is available
     data.imageModesDisabled = true; // Phase 1: disabled
 
+    // Phase 2: Module availability detection
+    data.levelsAvailable = this._checkLevelsAvailable();
+    data.wallHeightAvailable = this._checkWallHeightAvailable();
+
     return data;
+  }
+
+  /**
+   * Check if Levels module is available
+   * @returns {boolean}
+   * @private
+   */
+  _checkLevelsAvailable() {
+    const levelsActive = game.modules.get('levels')?.active === true;
+    const levelsAPI = typeof CONFIG !== 'undefined' && CONFIG.Levels?.API;
+    const wallHeightActive = game.modules.get('wall-height')?.active === true;
+
+    return levelsActive && levelsAPI && wallHeightActive;
+  }
+
+  /**
+   * Check if Wall Height module is available
+   * @returns {boolean}
+   * @private
+   */
+  _checkWallHeightAvailable() {
+    return game.modules.get('wall-height')?.active === true &&
+           typeof globalThis.WallHeight !== 'undefined' &&
+           typeof globalThis.WallHeight.setSourceElevationBounds === 'function';
   }
 
   /* -------------------------------------------- */
@@ -132,6 +171,13 @@ export class GenerationDialog extends Application {
 
     // Normalize terrain button
     html.find('#normalize-terrain').on('click', this._onNormalizeTerrain.bind(this));
+
+    // Phase 2: Module integration controls
+    html.find('#levels-enabled').on('change', this._onLevelsToggle.bind(this));
+    html.find('#layer-height').on('change', this._onLayerHeightChange.bind(this));
+    html.find('#walls-enabled').on('change', this._onWallsToggle.bind(this));
+    html.find('#wall-threshold').on('change', this._onWallThresholdChange.bind(this));
+    html.find('#wall-type').on('change', this._onWallTypeChange.bind(this));
   }
 
   /* -------------------------------------------- */
@@ -290,6 +336,71 @@ export class GenerationDialog extends Application {
     this._updateTerrainWarning();
   }
 
+  /* -------------------------------------------- */
+  /*  Phase 2: Module Integration Event Handlers  */
+  /* -------------------------------------------- */
+
+  /**
+   * Handle Levels module toggle
+   * @param {Event} event
+   * @private
+   */
+  _onLevelsToggle(event) {
+    this.config.levels.enabled = event.currentTarget.checked;
+
+    // Show/hide layer height controls
+    this.element.find('#levels-enabled').closest('.module-option')
+      .find('.module-controls').toggle(this.config.levels.enabled);
+  }
+
+  /**
+   * Handle layer height change
+   * @param {Event} event
+   * @private
+   */
+  _onLayerHeightChange(event) {
+    const input = event.currentTarget;
+    const parsed = parseInt(input.value);
+    const clamped = Number.isFinite(parsed) ? Math.max(5, Math.min(50, parsed)) : 10;
+    this.config.levels.layerHeight = clamped;
+    if (String(clamped) !== input.value) input.value = String(clamped);
+  }
+
+  /**
+   * Handle wall generation toggle
+   * @param {Event} event
+   * @private
+   */
+  _onWallsToggle(event) {
+    this.config.cliffWalls.enabled = event.currentTarget.checked;
+
+    // Show/hide wall controls
+    this.element.find('#walls-enabled').closest('.module-option')
+      .find('.module-controls').toggle(this.config.cliffWalls.enabled);
+  }
+
+  /**
+   * Handle wall threshold change
+   * @param {Event} event
+   * @private
+   */
+  _onWallThresholdChange(event) {
+    const input = event.currentTarget;
+    const parsed = parseInt(input.value);
+    const clamped = Number.isFinite(parsed) ? Math.max(5, Math.min(30, parsed)) : 10;
+    this.config.cliffWalls.threshold = clamped;
+    if (String(clamped) !== input.value) input.value = String(clamped);
+  }
+
+  /**
+   * Handle wall type change
+   * @param {Event} event
+   * @private
+   */
+  _onWallTypeChange(event) {
+    this.config.cliffWalls.wallType = event.currentTarget.value;
+  }
+
   /**
    * Handle generate button click
    * @param {Event} event
@@ -312,6 +423,9 @@ export class GenerationDialog extends Application {
     try {
       // Prepare config for API
       const apiConfig = this._prepareAPIConfig();
+
+      // Show generation start notification
+      ui.notifications.info('Generating terrain... This may take a few moments for large maps.');
 
       // Call the API
       const scene = await HexBattlegroundsAPI.generate(apiConfig);

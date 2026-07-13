@@ -22,9 +22,35 @@ You can use the module via the user-friendly dialog OR the JavaScript console!
 
 ## Quick Test (30 seconds)
 
-### Method 1: Using the UI Dialog (Recommended)
+### Method 1: Using UI Control Buttons (Recommended)
 
-1. **Create a Macro** (one-time setup):
+The generator can be accessed from multiple locations:
+
+1. **Scene Controls** (top-left toolbar):
+   - Click the hex icon in the main controls
+   - Opens generator dialog immediately
+   - Available when viewing any scene
+
+2. **Token Controls** (top-left toolbar):
+   - Click "Tokens" control
+   - Click the hex generator sub-button
+   - Convenient contextual access
+
+3. **Sidebar Button** (always visible):
+   - Look for hex icon in the right sidebar
+   - Always available, any context
+   - Quick access from anywhere
+
+4. **Generate Terrain**:
+   - Click any of the above buttons
+   - Adjust sliders for terrain distribution
+   - Click "Generate"
+   - Wait ~1 second
+   - New scene created!
+
+### Method 2: Using a Macro (Optional)
+
+1. **Create a Macro**:
    - Open the Macro Directory (right sidebar)
    - Click "Create Macro"
    - Name: "Open Hex Generator"
@@ -32,14 +58,7 @@ You can use the module via the user-friendly dialog OR the JavaScript console!
    - Copy the contents from `macros/open-generator.js` and paste into the macro
    - Save and drag to your hotbar
 
-2. **Generate Terrain**:
-   - Click the macro
-   - Adjust sliders for terrain distribution
-   - Click "Generate"
-   - Wait ~1 second
-   - New scene created!
-
-### Method 2: Using the Console
+### Method 3: Using the Console
 
 1. Open Foundry VTT developer console (F12)
 2. Run: `game.hexBattlegrounds.openGenerator()`
@@ -408,25 +427,29 @@ console.log('Elevation range:',
 
 ---
 
-## What's Next?
+## Version 0.1.0 Features ✅
 
-### Coming Soon:
-- **Generation Dialog UI** - Visual interface for generation
-- **Scene Control Button** - One-click access
-- **Preset Templates** - Pre-configured terrain types
+### Fully Implemented:
+- ✅ **Generation Dialog UI** - Complete visual interface
+- ✅ **Multiple UI Access Points** - Scene, token, and sidebar buttons
+- ✅ **Perfect Grid Alignment** - Tiles align exactly with Foundry's grid
+- ✅ **Image Caching** - 90-95% memory reduction
+- ✅ **Automatic Cleanup** - Scene deletion cleanup
+- ✅ **15 Terrain Types** - Extensive terrain variety
+- ✅ **Elevation Support** - Visual indicators with brightness and text
 
 ### Future Phases:
-- **Phase 2:** Enhanced elevation and Levels integration
-- **Phase 3:** Rivers, lakes, forest clusters
-- **Phase 4:** Performance optimization and visual polish
+- **Phase 2:** Enhanced elevation and Levels module re-integration
+- **Phase 3:** Rivers, lakes, forest clusters, and terrain features
+- **Phase 4:** Actual tile image assets and visual polish
 
 ---
 
 ## Need Help?
 
-- **Issues:** [GitHub Issues](https://github.com/yourusername/hex-battlegrounds/issues)
-- **Documentation:** [Wiki](https://github.com/yourusername/hex-battlegrounds/wiki)
-- **Discord:** Foundry VTT Community
+- **Issues:** [GitHub Issues](https://github.com/KarlSmith400/hex-battlegrounds/issues)
+- **Documentation:** [README.md](README.md) and project documentation
+- **Repository:** [GitHub](https://github.com/KarlSmith400/hex-battlegrounds)
 
 ---
 

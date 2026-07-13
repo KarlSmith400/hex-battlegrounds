@@ -5,6 +5,7 @@
  */
 
 import { getTerrainColor, getTerrainDefaultElevation } from '../terrain/terrain-types.js';
+import { WallGenerator } from './wall-generator.js';
 
 /* -------------------------------------------- */
 /*  Tile Placer Class                            */
@@ -28,6 +29,8 @@ export class TilePlacer {
     // Cache for reusing hex images (reduces memory usage)
     // Key: "terrain-elevation" -> Value: dataURL
     this.imageCache = new Map();
+    // Separate cache for elevation-label overlays, keyed by rounded elevation.
+    this.overlayCache = new Map();
   }
 
   /**
@@ -53,21 +56,41 @@ export class TilePlacer {
       }
     }
 
-    console.log(`Hex Battlegrounds | Creating ${tileDataArray.length} tiles...`);
+    console.log(`Hex Battlegrounds | Creating ${tileDataArray.length} base tiles...`);
 
-    // Create all tiles at once (more efficient than one-by-one)
-    const tiles = await this.scene.createEmbeddedDocuments('Tile', tileDataArray);
+    // Create all base tiles at once (more efficient than one-by-one)
+    // Use { render: false } to prevent animation/rendering until all tiles are created
+    const baseTiles = await this.scene.createEmbeddedDocuments('Tile', tileDataArray, { render: false });
+
+    // Create elevation overlay tiles (text labels with transparent background)
+    const overlayTileData = [];
+    for (let row = 0; row < this.config.height; row++) {
+      for (let col = 0; col < this.config.width; col++) {
+        const overlayData = this._createElevationOverlayTile(col, row);
+        if (overlayData) {
+          overlayTileData.push(overlayData);
+        }
+      }
+    }
+
+    console.log(`Hex Battlegrounds | Creating ${overlayTileData.length} elevation overlays...`);
+    // Use { render: true } for final batch to render all tiles at once
+    const overlayTiles = overlayTileData.length > 0
+      ? await this.scene.createEmbeddedDocuments('Tile', overlayTileData, { render: true })
+      : [];
 
     const endTime = performance.now();
     const placementTime = (endTime - startTime) / 1000;
 
-    console.log(`Hex Battlegrounds | Placed ${tiles.length} tiles in ${placementTime.toFixed(2)}s`);
-    console.log(`Hex Battlegrounds | Image cache: ${this.imageCache.size} unique images (reused ${tiles.length - this.imageCache.size} times)`);
+    const totalTiles = baseTiles.length + overlayTiles.length;
+    console.log(`Hex Battlegrounds | Placed ${totalTiles} tiles (${baseTiles.length} base + ${overlayTiles.length} overlays) in ${placementTime.toFixed(2)}s`);
+    console.log(`Hex Battlegrounds | Image cache: ${this.imageCache.size} unique images (reused ${baseTiles.length - this.imageCache.size} times)`);
 
-    // Clear cache after placement to free memory
+    // Clear caches after placement to free memory
     this.imageCache.clear();
+    this.overlayCache.clear();
 
-    return tiles;
+    return [...baseTiles, ...overlayTiles];
   }
 
   /**
@@ -133,7 +156,7 @@ export class TilePlacer {
 
     // For Phase 1, we'll create colored hex shapes using Canvas drawing
     // In future phases, we'll use actual tile images
-    const tileData = this._createColoredHexTile(x, y, hexRadius, color, elevation, terrain);
+    const tileData = this._createColoredHexTile(x, y, hexRadius, color, elevation, terrain, col, row);
 
     return tileData;
   }
@@ -172,7 +195,7 @@ export class TilePlacer {
    * @returns {Object} Tile data
    * @private
    */
-  _createColoredHexTile(x, y, size, color, elevation, terrain) {
+  _createColoredHexTile(x, y, size, color, elevation, terrain, col, row) {
     // Round elevation to nearest 5 for better cache hits
     const roundedElevation = Math.round(elevation / 5) * 5;
 
@@ -241,15 +264,6 @@ export class TilePlacer {
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Add elevation indicator (text) if elevation is significant
-      if (Math.abs(roundedElevation) >= 5) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.font = 'bold 16px Arial';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(roundedElevation.toString(), centerX, centerY);
-      }
-
       dataURL = canvas.toDataURL();
 
       // Store in cache for reuse
@@ -296,25 +310,115 @@ export class TilePlacer {
           terrain: terrain,
           elevation: elevation,
           generated: true,
-          hexCoords: { col: x, row: y }
+          hexCoords: { col, row }
         }
       }
     };
 
-    // Add Levels module data if available
-    // Temporarily disabled due to Levels module v6.0.21 conflict with tile creation hooks
-    // The Levels FoW handler expects tiles to be fully initialized before the createTile hook
-    // TODO: Re-enable once Levels compatibility is resolved
-    /*
-    if (this.elevationMap && game.modules.get('levels')?.active) {
+    // Tiles are floors, not vision blockers — cliff walls handle LOS from WallGenerator.
+    // Levels flags below make each floor tile visible only within its elevation band.
+    if (this.elevationMap && this._hasLevelsModule()) {
+      const layerHeight = this.config.levels?.layerHeight || 10;
+
+      tileData.flags = tileData.flags || {};
       tileData.flags.levels = {
         rangeBottom: elevation,
-        rangeTop: elevation + this.config.levels.layerHeight
+        rangeTop: elevation + layerHeight
       };
     }
-    */
 
     return tileData;
+  }
+
+  /**
+   * Create elevation overlay tile (transparent with text label)
+   * @param {number} col - Column index
+   * @param {number} row - Row index
+   * @returns {Object|null} Tile data or null
+   * @private
+   */
+  _createElevationOverlayTile(col, row) {
+    const elevation = this.elevationMap[row][col];
+    const roundedElevation = this.config.elevation.enabled
+      ? Math.round(elevation / this.config.elevation.quantize) * this.config.elevation.quantize
+      : 0;
+
+    // Only create overlay if elevation is significant
+    if (Math.abs(roundedElevation) < 5) {
+      return null;
+    }
+
+    // Get hex center position
+    const centerPoint = this.scene.grid.getCenterPoint({ i: row, j: col + 1 });
+    const x = centerPoint.x;
+    const y = centerPoint.y;
+
+    // Create small transparent tile with elevation text
+    const size = this.scene.grid.size;
+    const canvasSize = Math.ceil(size * 0.6); // Smaller than hex size
+
+    // Reuse the same data URL for every hex sharing this rounded elevation.
+    const cacheKey = `${canvasSize}:${roundedElevation}`;
+    let dataURL = this.overlayCache.get(cacheKey);
+    if (!dataURL) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasSize;
+      canvas.height = canvasSize;
+      const ctx = canvas.getContext('2d');
+
+      const centerX = canvasSize / 2;
+      const centerY = canvasSize / 2;
+      const radius = canvasSize * 0.4;
+
+      // Background circle
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Text
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.font = `bold ${Math.floor(canvasSize * 0.4)}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(roundedElevation.toString(), centerX, centerY);
+
+      dataURL = canvas.toDataURL();
+      this.overlayCache.set(cacheKey, dataURL);
+    }
+
+    // Create tile data
+    // Use very high z-index to render overlays as foreground elements
+    // This prevents Foundry's tile occlusion/overhead system from affecting them
+    return {
+      texture: {
+        src: dataURL
+      },
+      width: canvasSize,
+      height: canvasSize,
+      x: x - (canvasSize / 2),
+      y: y - (canvasSize / 2),
+      z: 1000 + elevation, // Very high z-index to render as foreground
+      rotation: 0,
+      alpha: 1,
+      hidden: false,
+      locked: true,
+      overhead: false,
+      roof: false,
+      occlusion: {
+        mode: CONST.TILE_OCCLUSION_MODES.NONE,
+        alpha: 1,
+        radial: false
+      },
+      flags: {
+        'hex-battlegrounds': {
+          type: 'elevation-overlay',
+          elevation: roundedElevation,
+          generated: true,
+          hexCoords: { col, row }
+        }
+      }
+    };
   }
 
   /**
@@ -351,22 +455,30 @@ export class TilePlacer {
    * @returns {Promise<number>} Number of tiles deleted
    */
   async clearGeneratedTiles() {
-    console.log('Hex Battlegrounds | Clearing generated tiles...');
+    console.log('Hex Battlegrounds | Clearing generated tiles and walls...');
 
+    // Clear tiles
     const generatedTiles = this.scene.tiles.filter(tile => {
       return tile.getFlag('hex-battlegrounds', 'generated') === true;
     });
 
-    if (generatedTiles.length === 0) {
+    let tilesCleared = 0;
+    if (generatedTiles.length > 0) {
+      const tileIds = generatedTiles.map(t => t.id);
+      await this.scene.deleteEmbeddedDocuments('Tile', tileIds);
+      tilesCleared = tileIds.length;
+      console.log(`Hex Battlegrounds | Cleared ${tilesCleared} tiles`);
+      // Texture files on disk are left in place. Foundry v13 has no working
+      // file-delete API from the client; use game.hexBattlegrounds.cleanupOrphanedTiles()
+      // to clean them up manually after clearing.
+    } else {
       console.log('Hex Battlegrounds | No generated tiles to clear');
-      return 0;
     }
 
-    const tileIds = generatedTiles.map(t => t.id);
-    await this.scene.deleteEmbeddedDocuments('Tile', tileIds);
+    // Clear walls
+    await WallGenerator.clearGeneratedWalls(this.scene);
 
-    console.log(`Hex Battlegrounds | Cleared ${tileIds.length} tiles`);
-    return tileIds.length;
+    return tilesCleared;
   }
 
   /**
@@ -415,6 +527,32 @@ export class TilePlacer {
     });
 
     return await this.scene.updateEmbeddedDocuments('Tile', updateData);
+  }
+
+  /**
+   * Check if Wall Height module is available and active
+   * @returns {boolean} True if Wall Height is available
+   * @private
+   */
+  _hasWallHeightModule() {
+    return game.modules.get('wall-height')?.active === true &&
+           typeof globalThis.WallHeight !== 'undefined' &&
+           typeof globalThis.WallHeight.setSourceElevationBounds === 'function';
+  }
+
+  /**
+   * Check if Levels module is available and active
+   * @returns {boolean} True if Levels is available
+   * @private
+   */
+  _hasLevelsModule() {
+    const levelsActive = game.modules.get('levels')?.active === true;
+    const levelsAPI = typeof CONFIG !== 'undefined' && CONFIG.Levels?.API;
+
+    // Also check if Wall Height is available (Levels dependency)
+    const wallHeightActive = game.modules.get('wall-height')?.active === true;
+
+    return levelsActive && levelsAPI && wallHeightActive;
   }
 }
 

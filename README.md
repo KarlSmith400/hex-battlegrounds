@@ -26,33 +26,39 @@ Generate natural-looking hex-based tactical battlefields for BattleTech, MechWar
 ## Installation
 
 ### Manual Installation
-1. Download the latest release from the [Releases](https://github.com/yourusername/hex-battlegrounds/releases) page
+1. Download the latest release from the [Releases](https://github.com/KarlSmith400/hex-battlegrounds/releases) page
 2. Extract the zip file to your Foundry VTT `Data/modules` folder
 3. Restart Foundry VTT
 4. Enable "Hex Battlegrounds" in your world's module settings
 
-### Package Manager (Coming Soon)
-Search for "Hex Battlegrounds" in Foundry VTT's module browser and click Install.
+### Package Manager (Coming in Future Release)
+Will be available in Foundry VTT's module browser after initial release stabilization.
 
 ## Quick Start
 
-### Method 1: Using the UI Dialog (Recommended)
+### Method 1: Using UI Control Buttons (Recommended)
 
-1. **Create a Macro** (one-time setup):
-   - Open the Macro Directory
-   - Create a new Script macro
-   - Copy code from `macros/open-generator.js`
-   - Save and add to hotbar
+Access the terrain generator from multiple locations:
 
-2. **Generate Terrain**:
-   - Click your macro
-   - Adjust sliders for terrain distribution
-   - Configure map size and elevation
-   - Click "Generate"
+1. **Scene Controls** - Click the hex icon in the top-left toolbar
+2. **Token Controls** - Click Tokens, then the hex generator sub-button
+3. **Sidebar Button** - Click the hex icon in the right sidebar (always visible)
 
-3. Your new hex battlefield opens automatically!
+Then:
+- Adjust sliders for terrain distribution
+- Configure map size and elevation
+- Click "Generate"
+- Your new hex battlefield opens automatically!
 
-### Method 2: Console Command
+### Method 2: Using a Macro (Optional)
+
+1. Open the Macro Directory
+2. Create a new Script macro
+3. Copy code from `macros/open-generator.js`
+4. Save and add to hotbar
+5. Click to open the generator
+
+### Method 3: Console Command
 
 ```javascript
 // Open the dialog
@@ -90,12 +96,20 @@ Adjust the percentage of each terrain type:
 
 ## Integration with Other Modules
 
-### Levels Module (Recommended)
-When the Levels module is installed, Hex Battlegrounds automatically:
-- Configures scene elevation levels
-- Sets proper tile elevation ranges
+### Levels Module (Experimental)
+When the Levels module is installed, Hex Battlegrounds offers optional integration:
+- Configure scene elevation levels
+- Set proper tile elevation ranges
+- Enable multi-level tactical gameplay
+
+**Note:** Levels integration is experimental and disabled by default due to FoW (Fog of War) handler compatibility issues. You can enable it in Advanced Options if you want to test it.
+
+### Wall Height Module (Recommended)
+When the Wall Height module is installed, Hex Battlegrounds automatically:
 - Generates cliff walls at elevation boundaries
-- Enables multi-level tactical gameplay
+- Sets proper wall elevation bounds
+- Enables elevation-aware wall blocking
+- Works independently of Levels module
 
 ### MechWarrior: Destiny Integration
 Hex Battlegrounds provides optional integration with the MechWarrior: Destiny module:
@@ -149,6 +163,13 @@ See [API Documentation](docs/api.md) for full details.
 - Check that "Use Levels Module" is enabled in settings
 - Verify scene is using a supported grid type (hex grid)
 
+### Orphaned tile files accumulating
+- Hex Battlegrounds generates tile images in `Data/worlds/[world-name]/assets/tiles/`
+- When scenes are deleted, tile documents are removed but image files remain
+- **Foundry v13 Note**: File deletion API is not available, files must be manually deleted
+- Use the cleanup utility to identify orphaned files: Run macro or `game.hexBattlegrounds.cleanupOrphanedTiles()`
+- Manually delete identified files from your world's assets/tiles directory
+
 ## Contributing
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
@@ -160,14 +181,14 @@ This module is licensed under the MIT License. See [LICENSE](LICENSE) for detail
 ## Credits
 
 - **Hex Grid Math:** Based on [Red Blob Games](https://www.redblobgames.com/grids/hexagons/)
-- **Noise Generation:** Uses [simplex-noise](https://github.com/jwagner/simplex-noise.js)
-- **Seeded RNG:** Uses [seedrandom](https://github.com/davidbau/seedrandom)
+- **Noise Generation:** Custom Simplex noise implementation
+- **Seeded RNG:** Custom Mulberry32 implementation
 
 ## Support
 
-- **Issues:** Report bugs on [GitHub Issues](https://github.com/yourusername/hex-battlegrounds/issues)
-- **Discord:** Join the discussion on [Foundry VTT Discord](https://discord.gg/foundryvtt)
-- **Documentation:** See the [Wiki](https://github.com/yourusername/hex-battlegrounds/wiki) for detailed guides
+- **Issues:** Report bugs on [GitHub Issues](https://github.com/KarlSmith400/hex-battlegrounds/issues)
+- **Repository:** [GitHub](https://github.com/KarlSmith400/hex-battlegrounds)
+- **Documentation:** See project documentation files for detailed guides
 
 ## Changelog
 
@@ -175,6 +196,7 @@ See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ---
 
-**Version:** 1.0.0 (Phase 1 - MVP)
+**Version:** 0.1.0 (Phase 1 - MVP Complete)
 **Foundry VTT Compatibility:** v13+
-**Status:** In Development
+**Status:** Released
+**Repository:** https://github.com/KarlSmith400/hex-battlegrounds

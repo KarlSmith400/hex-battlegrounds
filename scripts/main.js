@@ -10,6 +10,7 @@
 
 import { HexBattlegroundsAPI } from './api.js';
 import { GenerationDialog } from './ui/generation-dialog.js';
+import { cleanupOrphanedTiles } from './utils/cleanup-orphaned-tiles.js';
 
 /* -------------------------------------------- */
 /*  Module Constants                             */
@@ -37,6 +38,9 @@ Hooks.once('init', async function() {
   // Make dialog available globally
   game.modules.get(MODULE_ID).dialog = GenerationDialog;
 
+  // Expose cleanup utility
+  game.modules.get(MODULE_ID).cleanupOrphanedTiles = cleanupOrphanedTiles;
+
   console.log(`${MODULE_TITLE} | Initialization complete`);
 });
 
@@ -61,11 +65,12 @@ Hooks.once('ready', async function() {
   // Notify user module is ready
   ui.notifications.info(`${MODULE_TITLE} loaded successfully`);
 
-  // Create helper function to open dialog
+  // Create helper functions
   game.hexBattlegrounds = {
     openGenerator: () => {
       new GenerationDialog().render(true);
-    }
+    },
+    cleanupOrphanedTiles: cleanupOrphanedTiles
   };
 
   // Add button to sidebar (always visible)

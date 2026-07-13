@@ -152,6 +152,7 @@ export function isValidTerrainType(terrainType) {
     'mountains',
     'water',
     'water-deep',
+    'canyon',
     'tundra',
     'desert',
     'urban',

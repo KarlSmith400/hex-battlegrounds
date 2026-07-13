@@ -80,6 +80,16 @@
 
       <div class="terrain-slider-group">
         <div class="terrain-label">
+          <i class="fas fa-caret-down" style="color: #8B6F47;"></i>
+          <span>Canyon</span>
+        </div>
+        <input type="range" class="terrain-slider" data-terrain="canyon"
+               min="0" max="100" value="{{terrainPercents.canyon}}">
+        <span class="terrain-percent">{{terrainPercents.canyon}}%</span>
+      </div>
+
+      <div class="terrain-slider-group">
+        <div class="terrain-label">
           <i class="fas fa-water" style="color: #4682B4;"></i>
           <span>Water</span>
         </div>
@@ -161,6 +171,65 @@
         <label for="noise-octaves">Noise Octaves</label>
         <input type="number" id="noise-octaves" value="{{config.noise.octaves}}" min="1" max="8">
         <small class="hint">More octaves add detail (but slower)</small>
+      </div>
+
+      {{!-- Phase 2: Module Integration Options --}}
+      <div class="advanced-section-header">
+        <h4>Module Integration</h4>
+      </div>
+
+      {{!-- Levels Module Integration --}}
+      <div class="advanced-option module-option">
+        <label>
+          <input type="checkbox" id="levels-enabled" {{#if config.levels.enabled}}checked{{/if}} {{#unless levelsAvailable}}disabled{{/unless}}>
+          <span>Use Levels Module</span>
+          {{#if levelsAvailable}}
+            <span class="module-status detected">✓ Detected</span>
+          {{else}}
+            <span class="module-status not-detected">✗ Not Available</span>
+          {{/if}}
+        </label>
+        <div class="module-controls" style="{{#unless config.levels.enabled}}display: none;{{/unless}}">
+          <label for="layer-height">Layer Height</label>
+          <input type="number" id="layer-height" value="{{config.levels.layerHeight}}" min="5" max="50" step="5">
+          <small class="hint">Elevation range for each tile layer</small>
+        </div>
+        {{#if levelsAvailable}}
+          <small class="hint warning">⚠️ Experimental: May cause FoW handler errors during generation</small>
+        {{else}}
+          <small class="hint warning">Requires Levels module and Wall Height module</small>
+        {{/if}}
+      </div>
+
+      {{!-- Wall Height Module Integration --}}
+      <div class="advanced-option module-option">
+        <label>
+          <input type="checkbox" id="walls-enabled" {{#if config.cliffWalls.enabled}}checked{{/if}} {{#unless wallHeightAvailable}}disabled{{/unless}}>
+          <span>Generate Cliff Walls</span>
+          {{#if wallHeightAvailable}}
+            <span class="module-status detected">✓ Detected</span>
+          {{else}}
+            <span class="module-status not-detected">✗ Not Available</span>
+          {{/if}}
+        </label>
+        <div class="module-controls" style="{{#unless config.cliffWalls.enabled}}display: none;{{/unless}}">
+          <div class="wall-threshold-group">
+            <label for="wall-threshold">Elevation Threshold (meters)</label>
+            <input type="number" id="wall-threshold" value="{{config.cliffWalls.threshold}}" min="5" max="30" step="5">
+            <small class="hint">Elevation difference to create walls. Default 10m (mech height). Recommended: 10-20m</small>
+          </div>
+          <div class="wall-type-group">
+            <label for="wall-type">Wall Type</label>
+            <select id="wall-type" name="wallType">
+              <option value="terrain" {{#if (eq config.cliffWalls.wallType "terrain")}}selected{{/if}}>Terrain (blocks movement & vision)</option>
+              <option value="invisible" {{#if (eq config.cliffWalls.wallType "invisible")}}selected{{/if}}>Invisible (blocks movement only)</option>
+              <option value="ethereal" {{#if (eq config.cliffWalls.wallType "ethereal")}}selected{{/if}}>Ethereal (blocks vision only)</option>
+            </select>
+          </div>
+        </div>
+        {{#unless wallHeightAvailable}}
+          <small class="hint warning">Requires Wall Height module</small>
+        {{/unless}}
       </div>
 
     </div>
